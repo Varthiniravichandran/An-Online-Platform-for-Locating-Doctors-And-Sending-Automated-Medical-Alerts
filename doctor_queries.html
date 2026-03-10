@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Respond to Queries | Doctor</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f9;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            height: 100vh;
+            background: #007bff;
+            color: white;
+            padding-top: 20px;
+            position: fixed;
+            width: 220px;
+        }
+
+        .sidebar h5 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .sidebar a {
+            color: white;
+            display: block;
+            padding: 12px 20px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover,
+        .sidebar .active {
+            background: #0056b3;
+        }
+
+        /* Content */
+        .content {
+            margin-left: 220px;
+            padding: 30px;
+        }
+
+        /* Card */
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+
+        /* Table */
+        .table th {
+            background: #f1f1f1;
+            font-weight: 600;
+        }
+
+        .card-header {
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h5>Doctor Panel</h5>
+
+    <a href="/doctor/dashboard">
+        <i class="fas fa-tachometer-alt"></i> Dashboard
+    </a>
+
+    <a href="/doctor/bookings">
+        <i class="fas fa-calendar-check"></i> View Bookings
+    </a>
+
+    <a href="/doctor/queries" class="active">
+        <i class="fas fa-comment-medical"></i> Patient Queries
+    </a>
+
+    <a href="/doctor/logout">
+        <i class="fas fa-sign-out-alt"></i> Logout
+    </a>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content">
+
+    <h3><i class="fas fa-comment-medical"></i> Patient Queries</h3>
+
+    <!-- QUERY TABLE -->
+    <div class="card mt-4">
+
+        <div class="card-header bg-dark text-white">
+            <i class="fas fa-list"></i> Query List
+        </div>
+
+        <div class="card-body p-0">
+
+            <table class="table table-bordered table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Patient Name</th>
+                        <th>Query</th>
+                        <th>Doctor Response</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for q in queries %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ q.user_name }}</td>
+                        <td>{{ q.query_text }}</td>
+                        <td>
+                            {% if q.response %}
+                                <span class="text-success">
+                                    {{ q.response }}
+                                </span>
+                            {% else %}
+                                <span class="text-danger">
+                                    Not Responded
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="POST" action="/doctor/respond/{{ q.id }}">
+                                <div class="input-group">
+                                    <input type="text" name="response"
+                                           class="form-control"
+                                           placeholder="Type response..." required>
+                                    <div class="input-group-append">
+                                        <button class="btn btn-primary btn-sm">
+                                            Reply
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            No queries found
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

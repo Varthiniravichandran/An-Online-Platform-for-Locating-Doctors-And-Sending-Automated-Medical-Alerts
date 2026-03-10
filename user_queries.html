@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Queries | User Panel</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f9;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            height: 100vh;
+            background: #007bff;
+            color: white;
+            position: fixed;
+            width: 220px;
+            padding-top: 20px;
+        }
+
+        .sidebar h5 {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .sidebar a {
+            color: white;
+            display: block;
+            padding: 12px 20px;
+            text-decoration: none;
+        }
+
+        .sidebar a:hover,
+        .sidebar .active {
+            background: #0056b3;
+        }
+
+        /* Content */
+        .content {
+            margin-left: 220px;
+            padding: 30px;
+        }
+
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+
+        .table th {
+            background: #f1f1f1;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- USER SIDEBAR -->
+<div class="sidebar">
+    <h5>User Panel</h5>
+
+    <a href="/user/dashboard">
+        <i class="fas fa-home"></i> Dashboard
+    </a>
+
+    <a href="/search">
+        <i class="fas fa-search"></i> View Doctors
+    </a>
+
+    <a href="/user/bookings">
+        <i class="fas fa-calendar-check"></i> My Bookings
+    </a>
+
+    <a href="/user/queries" class="active">
+        <i class="fas fa-comment-medical"></i> My Queries
+    </a>
+    <a href="/user/emergency">
+        <i class="fas fa-ambulance"></i> Emergency Alert
+    </a>
+
+    <a href="/logout">
+        <i class="fas fa-sign-out-alt"></i> Logout
+    </a>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content">
+
+    <h3><i class="fas fa-comment-medical"></i> Send Medical Query</h3>
+
+    <!-- SEND QUERY -->
+    <div class="card mt-4">
+        <div class="card-header bg-primary text-white">
+            Send New Query
+        </div>
+
+        <div class="card-body">
+            <form method="POST">
+
+                <div class="form-group">
+                    <label>Select Doctor</label>
+                    <select name="doctor_id" class="form-control" required>
+                        <option value="">-- Select Doctor --</option>
+                        {% for d in doctors %}
+                            <option value="{{ d.id }}">
+                                {{ d.name }} ({{ d.specialization }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Your Query</label>
+                    <textarea name="query_text"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Describe your health issue..."
+                              required></textarea>
+                </div>
+
+                <button class="btn btn-primary">
+                    <i class="fas fa-paper-plane"></i> Send Query
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- QUERY HISTORY -->
+    <div class="card mt-4">
+        <div class="card-header bg-dark text-white">
+            <i class="fas fa-list"></i> My Query History
+        </div>
+
+        <div class="card-body p-0">
+            <table class="table table-bordered table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Doctor</th>
+                        <th>Query</th>
+                        <th>Doctor Response</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for q in queries %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ q.doctor_name }}</td>
+                        <td>{{ q.query_text }}</td>
+                        <td>
+                            {% if q.response %}
+                                <span class="text-success">{{ q.response }}</span>
+                            {% else %}
+                                <span class="text-danger">Pending</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">
+                            No queries found
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{{ title if title else "Problem Reporting System" }}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Leaflet (global support) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+
+<style>
+/* GLOBAL STYLE */
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #0d1b2a, #1b263b, #415a77);
+    min-height: 100vh;
+    color: #fff;
+}
+
+/* NAVBAR */
+nav {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(12px);
+    padding: 18px 40px;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+nav .logo {
+    font-weight: 700;
+    font-size: 22px;
+    color: #fff;
+    letter-spacing: 0.5px;
+}
+
+nav .nav-links a {
+    color: #fff;
+    text-decoration: none;
+    margin-left: 22px;
+    font-size: 15px;
+    font-weight: 500;
+    transition: 0.25s;
+}
+
+nav .nav-links a:hover {
+    opacity: 0.7;
+    transform: translateY(-2px);
+}
+
+/* MAIN CONTENT CONTAINER */
+.container {
+    width: 88%;
+    max-width: 1400px;
+    margin: 40px auto;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: 30px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+    animation: fadeIn 0.6s ease;
+}
+
+/* FLASH MESSAGES */
+.flashes {
+    background: rgba(255, 0, 0, 0.18);
+    padding: 12px;
+    border-left: 4px solid #ff5252;
+    margin-bottom: 20px;
+    list-style: none;
+    border-radius: 10px;
+}
+
+/* BUTTON STYLE */
+.btn {
+    padding: 10px 20px;
+    background: #4cc9f0;
+    border-radius: 10px;
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.btn:hover {
+    background: #3aa8d9;
+    transform: translateY(-2px);
+}
+
+/* PAGE ANIMATION */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <div class="logo">🛠 Problem Reporting System</div>
+
+    <div class="nav-links">
+        <a href="/">Home</a>
+
+        {% if session.username %}
+            <a href="#">👤 {{ session.username }}</a>
+            <a href="/logout">Logout</a>
+        {% else %}
+            <a href="/login">Login</a>
+            <a href="/signup">Signup</a>
+        {% endif %}
+    </div>
+</nav>
+
+<!-- PAGE CONTENT -->
+<div class="container">
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <ul class="flashes">
+            {% for m in messages %}
+                <li>{{ m }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    {% endwith %}
+
+    {% block body %}
+    {% endblock %}
+</div>
+
+</body>
+</html>

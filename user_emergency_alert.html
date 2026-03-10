@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Emergency Alert | User Panel</title>
+
+<!-- Bootstrap -->
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+
+<!-- Font Awesome -->
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+<style>
+body{
+    font-family:'Segoe UI',sans-serif;
+    background:#f4f6f9;
+}
+
+.sidebar{
+    height:100vh;
+    background:#007bff;
+    color:white;
+    position:fixed;
+    width:220px;
+    padding-top:20px;
+}
+
+.sidebar h5{
+    text-align:center;
+    font-weight:bold;
+    margin-bottom:20px;
+}
+
+.sidebar a{
+    color:white;
+    display:block;
+    padding:12px 20px;
+    text-decoration:none;
+}
+
+.sidebar a:hover,
+.sidebar .active{
+    background:#0056b3;
+}
+
+.content{
+    margin-left:220px;
+    padding:30px;
+}
+
+.card{
+    border-radius:10px;
+    box-shadow:0 0 15px rgba(0,0,0,0.1);
+}
+
+.alert-title{
+    color:#dc3545;
+    font-weight:bold;
+}
+
+.location-box{
+    background:#fff3cd;
+    padding:10px;
+    border-radius:8px;
+    margin-top:10px;
+    font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h5>User Panel</h5>
+
+    <a href="/user/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="/search"><i class="fas fa-search"></i> View Doctors</a>
+    <a href="/user/bookings"><i class="fas fa-calendar-check"></i> My Bookings</a>
+    <a href="/user/queries"><i class="fas fa-comment-medical"></i> My Queries</a>
+    <a href="/user/emergency" class="active">
+        <i class="fas fa-ambulance"></i> Emergency Alert
+    </a>
+    <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content">
+
+<h3 class="alert-title">
+    <i class="fas fa-ambulance"></i> Emergency Alert
+</h3>
+
+<p class="text-muted">
+Use this option only in critical medical situations.
+</p>
+
+<!-- ================= SEND ALERT CARD ================= -->
+<div class="card mt-4">
+<div class="card-header bg-danger text-white">
+Send Emergency Alert
+</div>
+
+<div class="card-body">
+
+<form method="POST" id="emergencyForm">
+
+    <input type="hidden" name="latitude" id="latitude">
+    <input type="hidden" name="longitude" id="longitude">
+
+    <div class="form-group">
+        <label>Select Doctor</label>
+        <select name="doctor_id" class="form-control" required>
+            <option value="">-- Select Doctor --</option>
+            {% for d in doctors %}
+            <option value="{{ d.id }}">
+                {{ d.name }} ({{ d.specialization }})
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Emergency Message</label>
+        <textarea name="message"
+        class="form-control"
+        rows="4"
+        placeholder="Describe the emergency condition..."
+        required></textarea>
+    </div>
+
+    <div class="location-box">
+        📍 Location Status:
+        <span id="locationStatus">Waiting for GPS...</span>
+    </div>
+
+    <button type="button"
+        class="btn btn-danger btn-block mt-3"
+        onclick="sendEmergency()">
+        <i class="fas fa-bell"></i>
+        Send Emergency Alert
+    </button>
+
+</form>
+
+</div>
+</div>
+
+<!-- ================= EMERGENCY HISTORY ================= -->
+
+<h4 class="mt-5 text-danger">
+    <i class="fas fa-history"></i> Emergency History
+</h4>
+
+{% for alert in alerts %}
+<div class="card mt-3">
+    <div class="card-body">
+
+        <p><strong>Doctor:</strong> {{ alert.doctor_name }}</p>
+        <p><strong>Message:</strong> {{ alert.message }}</p>
+        <p><strong>Date:</strong> {{ alert.alert_date }}</p>
+
+        {% if alert.latitude %}
+        <p>
+            <a href="https://www.google.com/maps?q={{ alert.latitude }},{{ alert.longitude }}"
+               target="_blank"
+               class="btn btn-sm btn-outline-danger">
+                View Location
+            </a>
+        </p>
+        {% endif %}
+
+        {% if alert.response %}
+            <div class="alert alert-success">
+                🚑 {{ alert.response }}
+            </div>
+        {% else %}
+            <div class="alert alert-warning">
+                Waiting for doctor response...
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+{% else %}
+<div class="alert alert-secondary mt-3">
+    No emergency alerts sent yet.
+</div>
+{% endfor %}
+
+</div>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+
+function sendEmergency(){
+
+    const status = document.getElementById("locationStatus");
+    status.innerHTML = "Detecting location...";
+
+    if(!navigator.geolocation){
+        alert("Geolocation not supported.");
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+
+        function(position){
+
+            let lat = position.coords.latitude;
+            let lon = position.coords.longitude;
+
+            document.getElementById("latitude").value = lat;
+            document.getElementById("longitude").value = lon;
+
+            status.innerHTML =
+                "✅ Location captured (Lat: "
+                + lat.toFixed(6) + ", Lon: "
+                + lon.toFixed(6) + ")";
+
+            document.getElementById("emergencyForm").submit();
+        },
+
+        function(error){
+            alert("Please allow location access to send emergency alert.");
+            status.innerHTML = "❌ Location permission denied";
+        },
+
+        {
+            enableHighAccuracy:true,
+            timeout:15000,
+            maximumAge:0
+        }
+    );
+}
+
+</script>
+
+</body>
+</html>
